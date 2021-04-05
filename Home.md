@@ -18,6 +18,14 @@ var x: i32;
 
 It will force the variable to have certain type.
 
+### Variable initializer
+
+You can initialize a variable within declaration.
+
+```
+var x: i32 = 123;
+```
+
 ## Function definition
 
 We use similar syntax to Rust.
@@ -28,10 +36,11 @@ For example, you can reference global variable like below.
 var x;
 x = 123;
 
-fn f(y: i32) {
+fn f(y: i32) -> i32 {
     x * y;
 }
 
 print(f(5 + 5));
 ```
 
+The argument and the returned value can have types.
