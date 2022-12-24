@@ -23,6 +23,16 @@ This should print `[1, 20, 3]`.
 
 The LHS of the assignment operator is an indexed array. So we need to somehow retain the reference to the original array in order to modify its contentes.
 
+You may think that we may implement assignment as a special operation, like `[]=` operator, at least internally, but it falls apart when you access nested arrays:
+
+```
+var a = [[1,2],[3,4]];
+a[1][0] = 30;
+```
+
+So we need to accept that LHS of assignment operator can be an arbitrary expression.
+We may enforce lvalue semantics to the LHS, but not for now. if we attempt to assign to a temporary variable, such as a function return value, the value will be gone.
+
 ## Wrapping every element in `Rc<RefCell<_>>`
 
 First thing you may try is to wrap every element in `Rc<RefCell<_>>`, so when you access an element you can return a reference to it.
