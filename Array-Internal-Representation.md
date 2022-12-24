@@ -53,21 +53,24 @@ Alghough it works, its memory utilization is terrible.
 If you try to visualize a simple array of `i32`s `var a = [1, 2, 3]`, it would look like this in memory:
 
 ```
-+----+    +----------+---------+----+----+----+
-| a  | -> | RefCount | RefCell | Rc | Rc | Rc |
-+----+    +----------+---------+----+----+----+
-                                  |    |    |      +----------+---------+-------+
-                                  |    |    +----> | RefCount | RefCell | Value |
-                                  |    |           +----------+---------+-------+
-                                  |    |      +----------+---------+-------+
-                                  |    +----> | RefCount | RefCell | Value |
-                                  V           +----------+---------+-------+
-                              +----------+---------+-------+
-                              | RefCount | RefCell | Value |
-                              +----------+---------+-------+
+   +----+    +----------+---------+----+----+----+
+a: | a  | -> | RefCount | RefCell | Rc | Rc | Rc |
+   +----+    +----------+---------+----+----+----+
+                                     |    |    |      +----------+---------+-------+
+                                     |    |    +----> | RefCount | RefCell | Value |
+                                     |    |           +----------+---------+-------+
+                                     |    |      +----------+---------+-------+
+                                     |    +----> | RefCount | RefCell | Value |
+                                     V           +----------+---------+-------+
+                                 +----------+---------+-------+
+                            +--> | RefCount | RefCell | Value |
+                            |    +----------+---------+-------+
+      +------+              |
+a[0]: | a[0] | -------------+
+      +------+
 ```
 
-Not only `Rc` and `RefCell` occupy 8 bytes each, each element of the array is allocated in a heap memory.
+Not only `Rc` and `RefCell` occupy 8 bytes each, but also each element of the array is allocated in a heap memory block.
 If you imagine this with 100,000 elements, it would be a huge performance impact.
 
 
@@ -91,16 +94,25 @@ So we introduce a new kind of a reference, `ArrayRef`, defined as:
 
 Note that `ArrayInt` is just a plain `Vec` of `Value`s.
 
-It is a reference to the containing array _and_ the index into the array.
+An `ArrayRef` is a reference to the containing array _and_ the index into the array.
 The memory layout now looks like this:
 
 ```
-+----+    +----------+---------+-------+-------+-------+
-| a  | -> | RefCount | RefCell | Value | Value | Value |
-+----+    +----------+---------+-------+-------+-------+
+   +----+    +----------+---------+-------+-------+-------+
+a: | a  | -> | RefCount | RefCell | Value | Value | Value |
+   +----+    +----------+---------+-------+-------+-------+
+               ^
+         +-----+
+         |
+      +----+---+
+a[0]: | a  | 0 |
+      +----+---+
 ```
 
-It is much more compact.
+By allowing reference without wrappnig every array element in a `Rc<RefCell<_>>`, the memory layout is much more compact and cache friendly.
+The semantics look the same to the user.
+
+This idea of having reference to the container and an index can be generalized to a slice in the future.
 
 ## Type information for homogeneous array
 
