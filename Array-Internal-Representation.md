@@ -76,6 +76,11 @@ If you imagine this with 100,000 elements, it would be a huge performance impact
 So we introduce a new kind of a reference, `ArrayRef`, defined as:
 
 ```diff
+ struct ArrayInt {
+-    values: Vec<Rc<RefCell<Value>>>,
++    values: Vec<Value>,
+ }
+
  enum Value {
      // ...
      Array(Rc<RefCell<ArrayInt>>),
@@ -83,6 +88,8 @@ So we introduce a new kind of a reference, `ArrayRef`, defined as:
 +    ArrayRef(Rc<RefCell<ArrayInt>>, usize),
  }
 ```
+
+Note that `ArrayInt` is just a plain `Vec` of `Value`s.
 
 It is a reference to the containing array _and_ the index into the array.
 The memory layout now looks like this:
