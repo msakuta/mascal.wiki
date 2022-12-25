@@ -109,8 +109,11 @@ a[0]: | a  | 0 |
       +----+---+
 ```
 
-By allowing reference without wrappnig every array element in a `Rc<RefCell<_>>`, the memory layout is much more compact and cache friendly.
-The semantics look the same to the user.
+By allowing reference without wrapping every array element in a `Rc<RefCell<_>>`, the memory layout is much more compact and cache friendly.
+To be exact, a `Value` has size of 32 bytes in 64 bit computer, while `Rc` and `RefCell` costs 8 bytes each.
+It doesn't seem much, but keep in mind that heap memory block requires some more memory for housekeeping.
+
+The best part of this design is that the semantics look the same to the user.
 
 This idea of having reference to the container and an index can be generalized to a slice in the future.
 
