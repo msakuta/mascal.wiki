@@ -77,6 +77,48 @@ You can initialize a variable within declaration.
 var x: i32 = 123;
 ```
 
+
+### For loop
+
+A `for` loop is similar to Rust.
+You need to provide the iteration variable, followed by `in`, and a range.
+Currently, the range syntax is baked into `for` syntax and cannot occur outside `for` loop.
+Also, because of a technical reason, the numbers in range expression should be separated from
+the dots `..` by a space.
+
+```
+for iter in 0 .. 255 {
+    print(iter)
+}
+```
+
+The last number of the range is exclusive, i.e. `A .. B` means `[A, B)`.
+
+### While loop
+
+It is pretty straightforward.
+`while` loop will repeat while the given condition is true (nonzero integer).
+
+```
+while i < 100 {
+    i = i + 1;
+}
+```
+
+### Loop
+
+A plain infinite loop. It is equivalent to a `while` loop with constant `1` in the condition.
+
+```
+loop {
+    i = i + 1;
+    if 100 < i {
+        break;
+    }
+}
+```
+
+
 ### Function definition
 
 We use similar syntax to Rust.
