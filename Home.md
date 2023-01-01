@@ -83,16 +83,14 @@ var x: i32 = 123;
 A `for` loop is similar to Rust.
 You need to provide the iteration variable, followed by `in`, and a range.
 Currently, the range syntax is baked into `for` syntax and cannot occur outside `for` loop.
-Also, because of a technical reason, the numbers in range expression should be separated from
-the dots `..` by a space.
 
 ```
-for iter in 0 .. 255 {
+for iter in 0..255 {
     print(iter)
 }
 ```
 
-The last number of the range is exclusive, i.e. `A .. B` means `[A, B)`.
+The last number of the range is exclusive, i.e. `A..B` means `[A, B)`.
 
 ### While loop
 
