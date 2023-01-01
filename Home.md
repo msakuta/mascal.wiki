@@ -1,8 +1,59 @@
-Welcome to the rusty-parser wiki!
-
 # Syntax
 
-## Variable declaration
+Here is a brief specification of the language syntax.
+
+## Literals
+
+There are 4 kinds of literals:
+
+* Integer literal `123`
+* Floating point literal `123.45`
+* String literal `"Hello"`
+* Array literal `[123]`
+
+## Expressions
+
+### Variable reference
+
+A normal identifiers like `a` will refer to a variable.
+
+### Binary operators and expression
+
+They work like most of C-derived languages, except `as` and `if`.
+Here is a list of operators with descending order of precedence.
+
+* Cast operator `as`
+* Unary not operators `~`, `!`
+* Postfix operators `[]`, `()`
+* Binary multiplication operators `*`, `/`
+* Binary addition operators `+`, `-`
+* Assignment operators `=`
+* Bit operators `|`, `&`
+* Logical operators `||`, `&&`
+* Conditional operator `if cond { true_case } else { else_case }`
+
+### Cast operator
+
+The cast operator `as` has the highest precedence, and works mostly like in Rust.
+
+```
+var a: i32 = 123;
+print(a as i64);
+```
+
+### Conditional operator
+
+The `if` in this language is not a statement, but an expression, like Rust.
+
+You don't need parentheses around condition clause, but you need braces around branches, like Rust.
+
+```
+var a: str = if 1 < 2 { "true" } else { "false" };
+```
+
+## Statements
+
+### Variable declaration
 
 Variables can be declared with `var` keyword.
 
@@ -18,7 +69,7 @@ var x: i32;
 
 It will force the variable to have certain type.
 
-### Variable initializer
+#### Variable initializer
 
 You can initialize a variable within declaration.
 
@@ -26,11 +77,14 @@ You can initialize a variable within declaration.
 var x: i32 = 123;
 ```
 
-## Function definition
+### Function definition
 
 We use similar syntax to Rust.
 Currently, it can capture the outer scope variable if it was defined in a scope.
 For example, you can reference global variable like below.
+
+**Note that the bytecode doesn't support captured variables yet!**
+I think it is possible since a simple interpreter like Python can, but it needs more development.
 
 ```
 var x;
