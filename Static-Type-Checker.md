@@ -89,11 +89,21 @@ The type checker will check 3 things in this expression.
 * Type of `a` and `b` are compatible
 * Type of the whole expression is compatible with the context of the expression
 
-## Coercion compatibility
+
+# Type compatibility definition
 
 The word "compatible" is a bit vague in this discussion.
+Actually, we have following 3 kinds of type compatibility, each governed by a specific function.
+
+* Coercion compatibility
+* Binary operator compatibility
+* Type cast compatibility
+
+
+## Coercion compatibility
+
 It basically means the values of these types can assign to each other.
-The actual meaning of compatibility is defined by "type coercion rule", which is given by a function like below.
+The actual meaning of compatibility is defined by "type coercion rule", which is given by the function like below.
 
 ```rust
 fn tc_coerce_type(value: &TypeDecl, target: &TypeDecl) -> Result<TypeDecl, TypeCheckError> {
@@ -123,33 +133,35 @@ You can see there are many combinations of types between `value` (the type of th
 Note that the function recurse into array elements, so that it works with arbitrary nested arrays.
 Rust's pattern matching is really helpful in writing such kind of a function.
 
+
 ## Binary operator compatibility
 
-There is also another kind of compatibility. Well, actually 2 more, but they are very similar.
-The compatibility we are talking about is between operand types of a binary operator.
+Binary operator compatibility has actually 2 flavors, but they are very similar.
+The one is ordinary arithmetic operators that yields the same type as operands, and the other is logical operators that always yields i32s (bools).
 
 For example, we expect `a` and `b` have the compatible type in this expression: `a + b`.
 Unlike coercion, the operands are symmetric; if you swap `a` and `b`, the compatibiilty should be the same.
 
 ```rust
 fn binary_op_type(lhs: &TypeDecl, rhs: &TypeDecl) -> Result<TypeDecl, ()> {
+    use TypeDecl::*;
     let res = match (&lhs, &rhs) {
-        // Any type spreads contamination in the source code.
-        (TypeDecl::Any, _) => TypeDecl::Any,
-        (_, TypeDecl::Any) => TypeDecl::Any,
-        (TypeDecl::F64, TypeDecl::F64) => TypeDecl::F64,
-        (TypeDecl::F32, TypeDecl::F32) => TypeDecl::F32,
-        (TypeDecl::I64, TypeDecl::I64) => TypeDecl::I64,
-        (TypeDecl::I32, TypeDecl::I32) => TypeDecl::I32,
-        (TypeDecl::Str, TypeDecl::Str) => TypeDecl::Str,
-        (TypeDecl::Float, TypeDecl::Float) => TypeDecl::Float,
-        (TypeDecl::Integer, TypeDecl::Integer) => TypeDecl::Integer,
-        (TypeDecl::Float, TypeDecl::F64) | (TypeDecl::F64, TypeDecl::Float) => TypeDecl::F64,
-        (TypeDecl::Float, TypeDecl::F32) | (TypeDecl::F32, TypeDecl::Float) => TypeDecl::F32,
-        (TypeDecl::Integer, TypeDecl::I64) | (TypeDecl::I64, TypeDecl::Integer) => TypeDecl::I64,
-        (TypeDecl::Integer, TypeDecl::I32) | (TypeDecl::I32, TypeDecl::Integer) => TypeDecl::I32,
-        (TypeDecl::Array(lhs), TypeDecl::Array(rhs)) => {
-            return binary_op_type(lhs, rhs);
+        // `Any` type spreads contamination in the source code.
+        (Any, _) => Any,
+        (_, Any) => Any,
+        (F64, F64) => F64,
+        (F32, F32) => F32,
+        (I64, I64) => I64,
+        (I32, I32) => I32,
+        (Str, Str) => Str,
+        (Float, Float) => Float,
+        (Integer, Integer) => Integer,
+        (Float, F64) | (F64, Float) => F64,
+        (Float, F32) | (F32, Float) => F32,
+        (Integer, I64) | (I64, Integer) => I64,
+        (Integer, I32) | (I32, Integer) => I32,
+        (Array(lhs), Array(rhs)) => {
+            return Ok(Array(Box::new(binary_op_type(lhs, rhs)?)));
         }
         _ => return Err(()),
     };
@@ -162,27 +174,25 @@ This function will return a type as a result of binary operator. If the operands
 As I noted in the comment, `Any` type can be compatible with any other type, and the resulting type will be `Any`, so the type sloppiness will spill over to the whole expression.
 That's why I would like to remove the `Any` type eventually (probably implement type inference instead).
 
-Most operators follow this rule, but the logical operators have slightly different rules.
+Most operators follow this rule, but the logical operators such as `&&` and `||` have slightly different rules.
 
 ```rust
 /// Binary comparison operator type check. It will always return i32, which is used as a bool in this language.
 fn binary_cmp_type(lhs: &TypeDecl, rhs: &TypeDecl) -> Result<TypeDecl, ()> {
+    use TypeDecl::*;
     let res = match (&lhs, &rhs) {
-        // Any type spreads contamination in the source code.
-        (TypeDecl::Any, _) => TypeDecl::I32,
-        (_, TypeDecl::Any) => TypeDecl::I32,
-        (TypeDecl::F64, TypeDecl::F64) => TypeDecl::I32,
-        (TypeDecl::F32, TypeDecl::F32) => TypeDecl::I32,
-        (TypeDecl::I64, TypeDecl::I64) => TypeDecl::I32,
-        (TypeDecl::I32, TypeDecl::I32) => TypeDecl::I32,
-        (TypeDecl::Str, TypeDecl::Str) => TypeDecl::I32,
-        (TypeDecl::Float, TypeDecl::Float) => TypeDecl::I32,
-        (TypeDecl::Integer, TypeDecl::Integer) => TypeDecl::I32,
-        (TypeDecl::Float, TypeDecl::F64 | TypeDecl::F32)
-        | (TypeDecl::F64 | TypeDecl::F32, TypeDecl::Float) => TypeDecl::I32,
-        (TypeDecl::Integer, TypeDecl::I64 | TypeDecl::I32)
-        | (TypeDecl::I64 | TypeDecl::I32, TypeDecl::Integer) => TypeDecl::I32,
-        (TypeDecl::Array(lhs), TypeDecl::Array(rhs)) => {
+        (Any, _) => I32,
+        (_, Any) => I32,
+        (F64, F64) => I32,
+        (F32, F32) => I32,
+        (I64, I64) => I32,
+        (I32, I32) => I32,
+        (Str, Str) => I32,
+        (Float, Float) => I32,
+        (Integer, Integer) => I32,
+        (Float, F64 | F32) | (F64 | F32, Float) => I32,
+        (Integer, I64 | I32) | (I64 | I32, Integer) => I32,
+        (Array(lhs), Array(rhs)) => {
             return binary_cmp_type(lhs, rhs);
         }
         _ => return Err(()),
@@ -192,6 +202,62 @@ fn binary_cmp_type(lhs: &TypeDecl, rhs: &TypeDecl) -> Result<TypeDecl, ()> {
 ```
 
 It always return `I32`, since it is the "boolean" type for our language.
+
+
+## Type cast compatibility
+
+The most permssive form of type compatibility is type cast compatibility.
+It is a type check invoked by type casting operator `as`.
+It happens in an expression like `a as i32`.
+
+```rust
+fn tc_cast_type<'src>(
+    value: &TypeDecl,
+    target: &TypeDecl,
+    span: Span<'src>,
+    ctx: &TypeCheckContext<'src, '_, '_, '_>,
+) -> Result<TypeDecl, TypeCheckError<'src>> {
+    use TypeDecl::*;
+    Ok(match (value, target) {
+        (_, Any) => value.clone(),
+        (Any, _) => target.clone(),
+        (I32 | I64 | F32 | F64 | Integer | Float, F64) => F64,
+        (I32 | I64 | F32 | F64 | Integer | Float, F32) => F32,
+        (I32 | I64 | F32 | F64 | Integer | Float, I64) => I64,
+        (I32 | I64 | F32 | F64 | Integer | Float, I32) => I32,
+        (Str, Str) => Str,
+        (Array(v_inner), Array(t_inner)) => {
+            // Array doesn't recursively type cast for performance reasons.
+            Array(Box::new(tc_coerce_type(v_inner, t_inner, span, ctx)?))
+        }
+        (I32 | I64 | F32 | F64 | Integer | Float, Float) => Float,
+        (I32 | I64 | F32 | F64 | Integer | Float, Integer) => Integer,
+        _ => {
+            return Err(TypeCheckError::new(
+                format!(
+                    "Type check error! {:?} cannot be casted to {:?}",
+                    value, target
+                ),
+                span,
+                ctx.source_file,
+            ))
+        }
+    })
+}
+```
+
+In this type compatibility, all numerical values are compatible, no matter integer or float.
+However, there are 2 interesting exceptions in what `as` permits.
+
+The first is conversion to and from a string.
+In our language, strings cannot be casted to numbers or vice versa, because they are often expensive operation and it should be provided by the standard library.
+
+Another case is the array, which do not recursively "cast" the element type like coercion.
+So, for example, you cannot cast an array of i32s into an array of f32s.
+This has again performance reasons.
+Casting a collection of variables in a container is not what `as` operator is supposed to do, because it can be expensive.
+The standard library should provide with the functionality as a function.
+
 
 # Abstract types
 
