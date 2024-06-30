@@ -30,6 +30,34 @@ the order of the parameters. However, I don't like `param=value` syntax, because
 g(optional: 42, required: 34);
 ```
 
+It can be mixed with named and unnamed arguments, as long as the declared parameters are covered.
+
+```
+fn foo(a: i32, b: i32, c: i32) {
+    a + b * 10. + c * 100.
+}
+
+print(foo(3., c: 1., b: 2.));
+```
+
+However, if the invocation is missing an argument and it is not declared with a default argument, it will be compile error.
+
+```
+fn foo(a: i32, b: i32, c: i32) {
+    a + b * 10. + c * 100.
+}
+
+foo(a: 3., b: 2.);
+```
+
+A very nice thing about this feature is that the compiler can find out the order of arguments at compile time, so it can produce bytecode with name and order resolved. It has no overhead at runtime.
+Also, it can catch errors such as unmatched names at compile time. It reinforces the type safety. The compiler will produce an error below with the code above.
+
+```
+Error in compile(): "Named arguments does not cover all required args"
+```
+
+
 # Variable number of arguments
 
 Do we need it?
