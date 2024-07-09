@@ -61,7 +61,7 @@ c = 10;
 print(add()); // 50
 ```
 
-In Python, the expression is evaluated at definition time,
+In Python, the expression is evaluated at definition time, which tends to cause surprising behavior to many people.
 
 ```python
 c = 1
@@ -72,6 +72,27 @@ def add(a = c * 2, b = c * 3):
 print(add()) # 5
 ```
 
+In particular, if you have a mutable object as the default argument value, the reference will be kept among invocations.
+
+```python
+def append(v, l = []):
+    l.append(v)
+    print(l)
+
+append(1) # [1]
+append(2) # [1, 2]
+```
+
+I suspect this behavior is decided for performance reasons, to prevent many repeated evaluations of the same value, in case the default argument expression contains some expensive logic.
+
+```python
+def some_logic(value = some_complicated_computation()):
+    do_some_logic(value)
+```
+
+However, it seems stupid enough that the same programmer will write a lot of other problematic code.
+The behavior of shared object will also likely to get the programmer into a pitfall.
+In our language, we don't retain implicit reference to an object hidden in the function signature.
 
 # Named argument in function call
 
