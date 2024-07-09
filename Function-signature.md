@@ -21,6 +21,58 @@ The default value shall be a constant expression; it cannot have a reference to 
 fn g(required: i32, optional: i32 = 123) { ... }
 ```
 
+You can define a function like this:
+
+```
+fn add(a: i32 = 1, b: i32 = 2) -> i32 {
+    a + b;
+}
+```
+
+and you can call this function without explicit arguments:
+
+```
+print(add());
+```
+
+and it should print `3`.
+
+You can also partially provide an argument:
+
+```
+print(add(1000));
+```
+
+which should print `1002`.
+
+## Evaluation timing
+
+We evaluate the expression at calling time, i.e. it is equivalent to inserting the expression on the calling site. This is the same semantics as C++.
+
+```
+var c = 1;
+
+fn add(a: i32 = c * 2, b: i32 = c * 3) {
+    a + b;
+}
+
+c = 10;
+
+print(add()); // 50
+```
+
+In Python, the expression is evaluated at definition time,
+
+```python
+c = 1
+
+def add(a = c * 2, b = c * 3):
+    return a + b
+
+print(add()) # 5
+```
+
+
 # Named argument in function call
 
 One thing that is nice about Python is that it can specify the argument by name, so that you won't mess up with
