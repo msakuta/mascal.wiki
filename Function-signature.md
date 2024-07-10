@@ -47,27 +47,30 @@ which should print `1002`.
 
 ## Evaluation timing
 
-We evaluate the expression at calling time, i.e. it is equivalent to inserting the expression on the calling site. This is the same semantics as C++.
+There are two religious factions about the timing of the default argument evaluation.
+C++ has the semantics that the default expression is evaluated at calling time, i.e. it is equivalent to inserting the expression on the calling site. 
 
-```
-var c = 1;
+```c++
+int c = 1;
 
-fn add(a: i32 = c * 2, b: i32 = c * 3) {
-    a + b;
+int add(int a = c * 2, int b = c * 3) {
+    return a + b;
 }
 
 c = 10;
 
-print(add()); // 50
+std::cout << add(); // 50
 ```
 
-In Python, the expression is evaluated at definition time, which tends to cause surprising behavior to many people.
+On the other hand, Python evaluates the expression at definition time, which tends to cause surprising behavior to many people.
 
 ```python
 c = 1
 
 def add(a = c * 2, b = c * 3):
     return a + b
+
+c = 10
 
 print(add()) # 5
 ```
@@ -92,7 +95,9 @@ def some_logic(value = some_complicated_computation()):
 
 However, it seems stupid enough that the same programmer will write a lot of other problematic code.
 The behavior of shared object will also likely to get the programmer into a pitfall.
-In our language, we don't retain implicit reference to an object hidden in the function signature.
+
+In our language, we avoid the implication of the evaluation timing by only allowing constant expression in the default argument.
+
 
 # Named argument in function call
 
