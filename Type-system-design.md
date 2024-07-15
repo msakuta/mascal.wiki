@@ -133,8 +133,21 @@ Tuple type can be annotated with a syntax similar to Rust.
 var t: (i32, str, f64) = (1, "a", 3.14);
 ```
 
-A tuple member can be accessed with `.0`, `.1`, ... and so on, similar to Rust, but it could be ambiguous in lexing when they are chained, e.g. `.0.1`.
+A tuple member can be accessed with `.0`, `.1`, ... and so on, similar to Rust.
 
+```
+var t = (1, "a", 3.14);
+print(t.1); // prints "a"
+```
+
+You can also nest tuples.
+
+```
+var a = (1, (2, 3), 4);
+print(a.1.1); // prints 3
+```
+
+It could be ambiguous in lexing when they are chained, e.g. `.0.1`, but so far our parser works.
 
 ## Dictionary
 
