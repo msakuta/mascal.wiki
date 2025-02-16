@@ -1,4 +1,4 @@
-See also: Type checker
+See also: [Static Type Checker](https://github.com/msakuta/mascal/wiki/Static-Type-Checker)
 
 # Overview
 
