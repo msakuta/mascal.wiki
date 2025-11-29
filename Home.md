@@ -28,9 +28,10 @@ Here is a list of operators with descending order of precedence.
 * Binary multiplication operators `*`, `/`
 * Binary addition operators `+`, `-`
 * Pipe operator `|>`
-* Assignment operators `=`
+* Comparison operators `<`, `>`
 * Bit operators `|`, `&`
 * Logical operators `||`, `&&`
+* Assignment operators `=`
 * Conditional operator `if cond { true_case } else { else_case }`
 
 ### Cast operator
