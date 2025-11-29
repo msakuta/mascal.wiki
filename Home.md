@@ -4,12 +4,13 @@ Here is a brief specification of the language syntax.
 
 ## Literals
 
-There are 4 kinds of literals:
+There are following kinds of literals:
 
 * Integer literal `123`
 * Floating point literal `123.45`
 * String literal `"Hello"`
 * Array literal `[123]`
+* Tuple literal `(42, "a", 3.14)`
 
 ## Expressions
 
@@ -24,7 +25,7 @@ Here is a list of operators with descending order of precedence.
 
 * Cast operator `as`
 * Unary not operators `~`, `!`
-* Postfix operators `[]`, `()`
+* Postfix operators `[]`, `()`, `.` (tuple element)
 * Binary multiplication operators `*`, `/`
 * Binary addition operators `+`, `-`
 * Pipe operator `|>`
