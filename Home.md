@@ -27,6 +27,7 @@ Here is a list of operators with descending order of precedence.
 * Postfix operators `[]`, `()`
 * Binary multiplication operators `*`, `/`
 * Binary addition operators `+`, `-`
+* Pipe operator `|>`
 * Assignment operators `=`
 * Bit operators `|`, `&`
 * Logical operators `||`, `&&`
