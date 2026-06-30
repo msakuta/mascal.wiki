@@ -68,6 +68,20 @@ where
 }
 ```
 
+The parameter is repeated for every related function. It encourages the programmer to write a very long function, which is usually not a good practice. If the logic requires a lot of recursive logic, like parsing or AST traversal, we can't help but splitting functions for recursion unit.
+
+A typical solution to this is to define the logic as methods of the context.
+
+```rust
+impl TypeCheckContext<'src> {
+    fn tc_expr_forward(&mut self, e: &Expression<'src>) -> Result<TypeSet, TypeCheckError<'src>>;
+}
+```
+
+The good thing about this approach is that many languages support it, whether as OOP or overloading mechanics. However, it is not necessarily a "method" (an operation on the object `self`) and diverges from the mental model of the receiver as the object. Also, you cannot use mutiple context variables for different purposes in the same function, e.g. an allocator and a logger. Of course, you can abuse language features like multiple inheritance or mixins, but it gets messy quickly and ruins the point of reducing cognitive load of repeated parameters.
+
+While my example is somewhat anecdotal, I believe this pattern shows up often in practice, and I would like to explore the possibility to provide a solution.
+
 # Context variable declaration
 
 In order to support context variables as first class objects, we need a way to specify them in a syntax. An obvious syntax would be something like this.
