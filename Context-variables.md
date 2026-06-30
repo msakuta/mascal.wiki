@@ -110,4 +110,85 @@ mod b {
 }
 ```
 
+Of course, the scope is orthogonal to the lifetime of the context variable, so the user should not necessarily mind the existence of them.
 
+```
+mod logger {
+    context log_file: File;
+
+    fn init_log() { ... }
+    fn log(s: str) { ... }
+}
+
+mod some_work {
+    fn main() {
+        logger::init_log();
+    }
+
+    fn calc() {
+        // ...
+        logger::log("calc done");
+    }
+}
+```
+
+Note that unlike the method solution, it does not need an explicit parameter. This would make a lot of code transparent to the context variables that may be used in the libraries.
+
+There are group of people that don't like the idea of hidden mechanism (like Zig users), but an abstraction is a way to hide ugly details. We assume we want a mechanism to hide the context from the surface.
+
+# Pushing context stack
+
+So far the context is just a global variable. The goal is to use it like a stack, so that it can be used as localized allocators or loggers.
+
+One option is to make the push operation explicit:
+
+```
+context c: i32 = 42;
+
+fn use_c(a: i32) -> i32 {
+    a + c
+}
+
+context.push(c, 24);
+
+print(use_c(1)); // Should print 25
+
+context.pop(c);
+
+print(use_c(1)); // Should print 43
+```
+
+It is slightly more ergonomic than Odin's idiom, but it is still very manual. We have another stack that we subconsciously use all the time, which is the function call stack. What if we can push it like the stack, but only when we wanted? We don't want to push all the context for all the functions.
+
+Semantically, we want something like this.
+
+```
+fn use_cc() -> i32 {
+    context.push(c);
+    defer context.pop(c);
+    c = 100;
+    // c will restore after the function is returned
+}
+```
+
+We need to implement `defer` statement to make sure `context.pop` is called in early returns.
+
+Another way is to invent a new syntax that does it automatically.
+
+```
+fn use_context() context(c) -> i32 {
+    c = 100;
+    ...
+}
+```
+
+This is very concise and clean, but its semantics is not obvious. Also, the programmer has less control on when to push it.
+
+However, it allows very interesting use cases:
+
+```
+fn critical_code() context(logger) -> i32 {
+    set_log_level(logger, "CRITICAL");
+    ...
+}
+```
