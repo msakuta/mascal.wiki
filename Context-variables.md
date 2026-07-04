@@ -136,6 +136,49 @@ Note that unlike the method solution, it does not need an explicit parameter. Th
 
 There are group of people that don't like the idea of hidden mechanism (like Zig users), but an abstraction is a way to hide ugly details. We assume we want a mechanism to hide the context from the surface.
 
+## Accessing context variables from outside is forbidden
+
+Unlike global variables, you cannot reference the context variables from outside, even if they are marked as public.
+
+```
+mod a {
+    pub context c: i32 = 42;
+}
+
+mod b {
+   use super::a::c; // Not allowed!
+}
+```
+
+It is because the context may not be initialized if the function using the context is never called.
+It is a tricky question when to initialize the context variables, while they are supposed to be implicit.
+One thing we want for sure is that a context variable that is never used by a function should not be initialized.
+I hope we can ensure this by compile time analysis by traversing the call graph.
+It would be important for library codes, which would contain a lot of unused code in the final application.
+
+Timing of initialization is also tricky. We don't want a `LazyLock` check for every function call that references the variable, but also don't want an explicit call.
+
+One idea is to add a (potentially hidden) type parameter to the functions which context variables it uses and initializes.
+The function that uses the specific context variable can only be called by a function that initializes it or uses it.
+
+Conceptually, it would look like below (the syntax should be massaged):
+
+```
+context c: i32;
+
+fn with_context() context(c: 42) {
+    let _ = use_context(1);
+}
+
+fn without_context() {
+    let _ = use_context(1); // Error: a function using context called by a function without one
+}
+
+fn use_context(arg: i32) use(c) -> i32 {
+    c + arg
+}
+```
+
 # Pushing context stack
 
 So far the context is just a global variable. The goal is to use it like a stack, so that it can be used as localized allocators or loggers.
