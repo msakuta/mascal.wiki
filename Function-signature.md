@@ -93,8 +93,8 @@ def some_logic(value = some_complicated_computation()):
     do_some_logic(value)
 ```
 
-However, it seems stupid enough that the same programmer will write a lot of other problematic code.
-The behavior of shared object will also likely to get the programmer into a pitfall.
+I would argue, however, that if the programmer writes a stupid code like this, he will cause a lot of other problems anyway.
+There is legitimate use cases that we want to initialize an empty array, a set or a map for the default value, and it would put a lot of people into a pitfall, which is arguably more harmful than the misuse like above.
 
 In our language, we avoid the implication of the evaluation timing by only allowing constant expression in the default argument.
 
