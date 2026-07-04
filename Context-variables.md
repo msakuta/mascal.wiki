@@ -174,10 +174,24 @@ fn without_context() {
     let _ = use_context(1); // Error: a function using context called by a function without one
 }
 
-fn use_context(arg: i32) use(c) -> i32 {
+// This function does not explicitly states that it uses a context variable, but it is
+// inferred by the presence of `c`, which is declared as `context` at the toplevel.
+// This syntax allows many functions to share the same context variable without repeating
+// arguments and parameters, while only allows calling them with one.
+fn use_context(arg: i32) -> i32 {
     c + arg
 }
 ```
+
+This looks very much like closures, which captures variables outside, but there is a key difference:
+They have to be initialized by the calling function (marked with `context(...)`), otherwise it won't compile.
+It also allows pushing context stack by calling functions with `context(...)` recursively.
+It is very intuitive and closely ties to the mental model of the call stack.
+
+The possible downside is that the programmer may use a context variable unintentionally and make it unusable from normal functions.
+It may be confusing especially because it looks like captured variables in lambdas.
+
+Another positive side is that the context variables for common applications like in Odin can be provided by a prelude, so it doesn't require compiler support specifically for the "default" context.
 
 # Pushing context stack
 
