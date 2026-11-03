@@ -26,7 +26,7 @@ Here is a list of operators with descending order of precedence.
 * Cast operator `as`
 * Unary not operators `~`, `!`
 * Postfix operators `[]`, `()`, `.` (tuple element)
-* Binary multiplication operators `*`, `/`
+* Binary multiplication operators `*`, `/`, `%`
 * Binary addition operators `+`, `-`
 * Pipe operator `|>`
 * Comparison operators `<`, `>`, `<=`, `>=`, `==`, `!=`
